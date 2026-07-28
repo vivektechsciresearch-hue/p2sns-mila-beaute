@@ -1,22 +1,18 @@
 name: Build Android APK
-
 on:
   workflow_dispatch:
   push:
     branches: [ "main" ]
-
 jobs:
   build:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
       - name: Install system dependencies
         run: |
           sudo apt-get update
@@ -27,28 +23,24 @@ jobs:
             libsdl2-mixer-dev libsdl2-ttf-dev libportmidi-dev \
             libswscale-dev libavformat-dev libavcodec-dev autoconf \
             automake libtool pkg-config
-
       - name: Install Buildozer + Cython
         run: pip install --upgrade buildozer==1.5.0 cython==0.29.36
-
       - name: Cache Buildozer global directory
         uses: actions/cache@v4
         with:
           path: ~/.buildozer
-          key: buildozer-global-${{ hashFiles('buildozer.spec') }}
-
+          key: buildozer-global-${{ hashFiles('APK/buildozer.spec') }}
       - name: Cache project .buildozer directory
         uses: actions/cache@v4
         with:
-          path: .buildozer
-          key: buildozer-project-${{ hashFiles('buildozer.spec') }}
-
+          path: APK/.buildozer
+          key: buildozer-project-${{ hashFiles('APK/buildozer.spec') }}
       - name: Build debug APK
+        working-directory: APK
         run: buildozer -v android debug
-
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: p2sns-debug-apk
-          path: bin/*.apk
+          path: APK/bin/*.apk
           if-no-files-found: error
